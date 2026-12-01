@@ -1,4 +1,5 @@
 from pathlib import Path
+import csv
 import hashlib
 import io
 
@@ -19,7 +20,22 @@ def upload_signature(uploaded_file):
 def validate_batch_csv(payload):
     """Validate a batch CSV and return its numeric feature matrix."""
     try:
+        text = payload.decode("utf-8-sig")
+        header = next(csv.reader(io.StringIO(text)), [])
+        normalized_header = [name.strip() for name in header]
+        if len(normalized_header) != len(set(normalized_header)):
+            duplicates = sorted({
+                name for name in normalized_header
+                if normalized_header.count(name) > 1
+            })
+            raise ValueError(
+                "CSV contains duplicate column names after whitespace trimming: "
+                + ", ".join(duplicates)
+            )
         frame = pd.read_csv(io.BytesIO(payload))
+        frame.columns = [str(column).strip() for column in frame.columns]
+    except ValueError:
+        raise
     except Exception as exc:
         raise ValueError(f"Unable to read CSV: {exc}") from exc
 

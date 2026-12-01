@@ -47,3 +47,12 @@ def test_upload_signature_changes_with_file_content():
     first = io.BytesIO(b"first csv")
     second = io.BytesIO(b"second csv")
     assert upload_signature(first) != upload_signature(second)
+
+
+def test_batch_csv_rejects_duplicate_headers_after_whitespace_trimming():
+    payload = (
+        b"sepal_length, sepal_length ,sepal_width,petal_length,petal_width\\n"
+        b"5.1,5.2,3.5,1.4,0.2\\n"
+    )
+    with pytest.raises(ValueError, match="duplicate column names"):
+        validate_batch_csv(payload)
