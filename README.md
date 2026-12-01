@@ -302,3 +302,7 @@ GitHub: [krishankantpandey359-droid](https://github.com/krishankantpandey359-dro
 ---
 
 ⭐ Thank you for exploring Iris Intelligence Pro!
+
+## Latest GitHub Actions validation
+
+Latest successful main-branch GitHub Actions run verified on 1 December 2026: [run #46624375812](https://github.com/krishankantpandey359-droid/Iris-Intelligence-Pro/actions/runs/46624375812). This confirms the configured automated checks for that commit, not every manual or deployment feature.
