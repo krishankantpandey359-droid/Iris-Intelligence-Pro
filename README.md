@@ -1,5 +1,10 @@
 # 🌸 Iris Intelligence Pro
 
+## GitHub Actions
+
+[![CI](https://github.com/krishankantpandey359-droid/Iris-Intelligence-Pro/actions/workflows/project-checks.yml/badge.svg?branch=main)](https://github.com/krishankantpandey359-droid/Iris-Intelligence-Pro/actions/workflows/project-checks.yml)
+
+
 ### Premium Machine Learning Classification & Interactive Analytics Dashboard
 
 An end-to-end Machine Learning project built with Python and Scikit-learn to classify Iris flower species. The project combines data analysis, model training, evaluation, and an interactive Streamlit dashboard with a modern analytics interface.
@@ -297,7 +302,3 @@ GitHub: [krishankantpandey359-droid](https://github.com/krishankantpandey359-dro
 ---
 
 ⭐ Thank you for exploring Iris Intelligence Pro!
-
-## Latest GitHub Actions validation
-
-Latest successful main-branch workflow run verified on 26 November 2026: [GitHub Actions run #45798800576](https://github.com/krishankantpandey359-droid/Iris-Intelligence-Pro/actions/runs/45798800576). This confirms the configured automated checks, not every manual or deployment feature.
