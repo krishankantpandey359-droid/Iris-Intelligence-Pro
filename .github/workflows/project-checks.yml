@@ -24,6 +24,47 @@ jobs:
           pip install -r requirements.txt
       - name: Run tests
         run: pytest -q
+      - name: Execute the Iris classification notebook
+        env:
+          MPLBACKEND: Agg
+        run: |
+          mkdir -p /tmp/iris-notebook
+          jupyter nbconvert --to notebook --execute \
+            "notebooks/Task1_Iris_Flower_Classification.ipynb" \
+            --output "iris-executed.ipynb" \
+            --output-dir /tmp/iris-notebook \
+            --ExecutePreprocessor.timeout=600
+          python - <<'PY'
+          import nbformat
+          from pathlib import Path
+
+          path = Path("/tmp/iris-notebook/iris-executed.ipynb")
+          notebook = nbformat.read(path, as_version=4)
+          code_cells = [
+              cell for cell in notebook.cells
+              if cell.cell_type == "code" and cell.source.strip()
+          ]
+          errors = [
+              (index, output.ename, output.evalue)
+              for index, cell in enumerate(notebook.cells)
+              if cell.cell_type == "code"
+              for output in cell.get("outputs", [])
+              if output.output_type == "error"
+          ]
+          assert code_cells, "Iris notebook contains no executable code cells."
+          assert all(cell.execution_count is not None for cell in code_cells), (
+              "One or more non-empty Iris notebook code cells did not execute."
+          )
+          assert not errors, f"Iris notebook execution errors: {errors}"
+          print(f"PASS: {len(code_cells)} Iris notebook code cells executed.")
+          PY
+      - name: Upload executed Iris notebook
+        uses: actions/upload-artifact@v6
+        with:
+          name: iris-classification-executed-notebook
+          path: /tmp/iris-notebook/iris-executed.ipynb
+          if-no-files-found: error
+          retention-days: 14
       - name: Train and verify model artifacts
         run: python src/train.py
       - name: Start Streamlit and check HTTP response

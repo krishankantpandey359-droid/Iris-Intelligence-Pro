@@ -18,6 +18,7 @@ from sklearn.model_selection import (
     GridSearchCV
 )
 from sklearn.pipeline import Pipeline
+from sklearn.calibration import CalibratedClassifierCV
 from sklearn.preprocessing import StandardScaler, label_binarize
 
 from sklearn.metrics import (
@@ -81,12 +82,20 @@ def get_candidates():
         "Support Vector Machine": (
             Pipeline([
                 ("scaler", StandardScaler()),
-                ("model", SVC(probability=True, random_state=RANDOM_STATE))
+                (
+                    "model",
+                    CalibratedClassifierCV(
+                        estimator=SVC(probability=False, random_state=RANDOM_STATE),
+                        method="sigmoid",
+                        cv=5,
+                        ensemble=False,
+                    ),
+                )
             ]),
             {
-                "model__C": [0.1, 1, 10],
-                "model__kernel": ["linear", "rbf"],
-                "model__gamma": ["scale", "auto"]
+                "model__estimator__C": [0.1, 1, 10],
+                "model__estimator__kernel": ["linear", "rbf"],
+                "model__estimator__gamma": ["scale", "auto"]
             }
         ),
 

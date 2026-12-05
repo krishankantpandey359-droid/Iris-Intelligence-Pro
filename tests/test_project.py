@@ -79,3 +79,17 @@ def test_data_quality_rejects_non_numeric_features():
     result = validate_data(df)
     assert not result["valid"]
     assert result["numeric_features"] is False
+
+
+
+def test_svm_candidate_uses_calibrated_probabilities_without_deprecated_svc_option():
+    from sklearn.calibration import CalibratedClassifierCV
+    from train import get_candidates
+
+    estimator, parameter_grid = get_candidates()["Support Vector Machine"]
+    calibrated = estimator.named_steps["model"]
+
+    assert isinstance(calibrated, CalibratedClassifierCV)
+    assert calibrated.estimator.probability is False
+    assert calibrated.ensemble is False
+    assert "model__estimator__C" in parameter_grid
