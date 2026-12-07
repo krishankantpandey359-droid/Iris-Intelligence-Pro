@@ -85,7 +85,7 @@ def get_candidates():
                 (
                     "model",
                     CalibratedClassifierCV(
-                        estimator=SVC(probability=False, random_state=RANDOM_STATE),
+                        estimator=SVC(random_state=RANDOM_STATE),
                         method="sigmoid",
                         cv=5,
                         ensemble=False,
