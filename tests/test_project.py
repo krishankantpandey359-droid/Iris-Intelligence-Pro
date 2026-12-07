@@ -90,6 +90,7 @@ def test_svm_candidate_uses_calibrated_probabilities_without_deprecated_svc_opti
     calibrated = estimator.named_steps["model"]
 
     assert isinstance(calibrated, CalibratedClassifierCV)
-    assert calibrated.estimator.probability is False
+    assert calibrated.estimator.probability in (False, "deprecated")
+    assert callable(calibrated.predict_proba)
     assert calibrated.ensemble is False
     assert "model__estimator__C" in parameter_grid
