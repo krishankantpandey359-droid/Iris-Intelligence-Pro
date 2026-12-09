@@ -46,6 +46,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from data_utils import load_data, FEATURES, TARGET
+from run_metadata import write_run_metadata
 
 
 RANDOM_STATE = 42
@@ -380,31 +381,32 @@ def train_and_evaluate():
         index=False
     )
 
-    # 14. Save run metadata
-    metadata = {
-        "project": "Iris Intelligence Pro",
-        "selected_model": best_name,
-        "selection_metric": "cross_validation_accuracy",
-        "random_state": RANDOM_STATE,
-        "test_fraction": TEST_SIZE,
-        "cross_validation_folds": CV_FOLDS,
-        "dataset_rows": int(len(df)),
-        "training_rows": int(len(X_train)),
-        "testing_rows": int(len(X_test)),
-        "features": list(FEATURES),
-        "classes": [str(item) for item in best_model.classes_],
-        "test_accuracy": float(test_accuracy),
-        "macro_precision": float(macro_precision),
-        "macro_recall": float(macro_recall),
-        "macro_f1": float(macro_f1),
-        "macro_roc_auc_ovr": (
-            float(roc_auc) if roc_auc is not None else None
-        )
-    }
-
-    (output_dir / "run_metadata.json").write_text(
-        json.dumps(metadata, indent=4),
-        encoding="utf-8"
+    # 14. Save explicit run metadata. CV selection and untouched holdout
+    # evaluation are kept in separate fields and are never conflated.
+    selected_row = results.iloc[0]
+    selected_parameters = json.loads(selected_row["best_parameters"])
+    metadata = write_run_metadata(
+        output_dir / "run_metadata.json",
+        dataset=df,
+        model_path=model_dir / "best_iris_classifier.joblib",
+        selected_model=best_name,
+        selected_parameters=selected_parameters,
+        cv_accuracy=float(selected_row["cv_accuracy"]),
+        cv_accuracy_std=float(selected_row["cv_std"]),
+        test_metrics={
+            "accuracy": float(test_accuracy),
+            "macro_precision": float(macro_precision),
+            "macro_recall": float(macro_recall),
+            "macro_f1": float(macro_f1),
+        },
+        roc_auc_ovr=(float(roc_auc) if roc_auc is not None else None),
+        random_state=RANDOM_STATE,
+        test_fraction=TEST_SIZE,
+        cv_folds=CV_FOLDS,
+        training_rows=len(X_train),
+        testing_rows=len(X_test),
+        features=list(FEATURES),
+        classes=[str(item) for item in best_model.classes_],
     )
 
     # 15. Print summary
