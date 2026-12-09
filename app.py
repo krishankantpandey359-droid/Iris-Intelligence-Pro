@@ -5,6 +5,7 @@ Premium Machine Learning Dashboard
 """
 
 from pathlib import Path
+import hashlib
 import sys
 import json
 import joblib
@@ -760,6 +761,26 @@ elif page == "Model Intelligence":
 
     st.subheader("Model Intelligence Centre")
     st.caption("Compare classifiers and inspect the selected model.")
+
+    model_artifact_path = ROOT / "models" / "best_iris_classifier.joblib"
+    st.markdown("### Model artifact currently used by this app")
+    if model_artifact_path.exists():
+        artifact_sha256 = hashlib.sha256(model_artifact_path.read_bytes()).hexdigest()
+        st.write("Source: committed file `models/best_iris_classifier.joblib` in this deployed repository revision.")
+        st.code(artifact_sha256, language="text")
+    else:
+        st.warning("No committed model artifact is present. The app will train a model locally when prediction is requested.")
+
+    st.info(
+        "GitHub Actions trains a separate model during CI and uploads it as a temporary workflow artifact. "
+        "That CI artifact does not replace this committed model or automatically update the hosted app. "
+        "A new model becomes the app model only after an explicit review and deployment."
+    )
+    if metadata.get("metadata_status") == "historical_record_completed_from_saved_model_comparison":
+        st.caption(
+            "The committed run metadata is a reconstructed historical record. "
+            "Its original model and dataset SHA-256 values and training code revision were not recorded."
+        )
 
     if results.empty:
 

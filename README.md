@@ -91,6 +91,16 @@ These results are based on a stratified 80:20 train-test split with random state
 
 The test set contains 30 observations. One incorrect prediction changes test accuracy by approximately 3.33 percentage points. New training runs write separate cross-validation and holdout metrics, selected hyperparameters, a canonical Iris dataset SHA-256, a model-artifact SHA-256, and Python/library versions to `outputs/run_metadata.json`. The older metadata record has been reconstructed from `model_comparison.csv`; historical dataset/model hashes and environment versions remain unknown because they were not recorded at the time.
 
+## Committed model versus CI training
+
+The hosted Streamlit application loads the committed file `models/best_iris_classifier.joblib` when that file is present. The Model Intelligence page calculates and displays the SHA-256 of the exact model file available to the running app.
+
+GitHub Actions separately trains a model during each CI run and uploads the resulting model and run metadata as a temporary workflow artifact. CI training does not overwrite the committed model and does not automatically promote a new model to the hosted Streamlit app. Promotion requires an explicit review and deployment.
+
+The committed `outputs/run_metadata.json` is marked as a reconstructed historical record. The original training-time model hash, dataset hash, environment versions, and training code revision were not captured. Do not interpret the CI artifact as the model currently served by the app.
+
+Current CI and execution history: [GitHub Actions](https://github.com/krishankantpandey359-droid/Iris-Intelligence-Pro/actions).
+
 ## 📈 Dashboard Modules
 
 ### 1. Executive Overview
