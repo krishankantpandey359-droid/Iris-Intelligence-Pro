@@ -94,3 +94,105 @@ def test_svm_candidate_uses_calibrated_probabilities_without_deprecated_svc_opti
     assert callable(calibrated.predict_proba)
     assert calibrated.ensemble is False
     assert "model__estimator__C" in parameter_grid
+
+
+
+def test_run_metadata_keeps_training_cv_separate_from_holdout_and_hashes_artifacts(tmp_path):
+    import hashlib
+    import json
+    import pandas as pd
+
+    from run_metadata import build_run_metadata, canonical_dataframe_sha256
+
+    dataset = load_data()
+    model_path = tmp_path / "best_iris_classifier.joblib"
+    model_bytes = b"test-model-artifact"
+    model_path.write_bytes(model_bytes)
+
+    metadata = build_run_metadata(
+        dataset=dataset,
+        model_path=model_path,
+        selected_model="Support Vector Machine",
+        selected_parameters={
+            "model__C": 0.1,
+            "model__gamma": "scale",
+            "model__kernel": "linear",
+        },
+        cv_accuracy=0.975,
+        cv_accuracy_std=0.020412414523193135,
+        test_metrics={
+            "accuracy": 0.9333333333333333,
+            "macro_precision": 0.9333333333333332,
+            "macro_recall": 0.9333333333333332,
+            "macro_f1": 0.9333333333333332,
+        },
+        roc_auc_ovr=0.99,
+        random_state=42,
+        test_fraction=0.2,
+        cv_folds=5,
+        training_rows=120,
+        testing_rows=30,
+        features=FEATURES,
+        classes=["setosa", "versicolor", "virginica"],
+    )
+
+    assert metadata["cross_validation"]["mean"] == pytest.approx(0.975)
+    assert metadata["cross_validation"]["standard_deviation"] == pytest.approx(0.020412414523193135)
+    assert metadata["cross_validation"]["evaluation_scope"] == "training_partition_only"
+    assert metadata["held_out_test"]["accuracy"] == pytest.approx(0.9333333333333333)
+    assert metadata["held_out_test"]["samples"] == 30
+    assert metadata["held_out_test"]["used_for_model_selection"] is False
+    assert metadata["selected_parameters"]["model__C"] == 0.1
+    assert metadata["dataset"]["canonical_csv_sha256"] == canonical_dataframe_sha256(dataset)
+    assert metadata["model_artifact"]["sha256"] == hashlib.sha256(model_bytes).hexdigest()
+    assert len(metadata["model_artifact"]["sha256"]) == 64
+
+
+def test_run_metadata_rejects_training_holdout_row_mismatch(tmp_path):
+    import pytest
+    from run_metadata import build_run_metadata
+
+    model_path = tmp_path / "model.joblib"
+    model_path.write_bytes(b"model")
+    with pytest.raises(ValueError, match="training_rows"):
+        build_run_metadata(
+            dataset=load_data(),
+            model_path=model_path,
+            selected_model="SVM",
+            selected_parameters={},
+            cv_accuracy=0.9,
+            cv_accuracy_std=0.01,
+            test_metrics={
+                "accuracy": 0.9,
+                "macro_precision": 0.9,
+                "macro_recall": 0.9,
+                "macro_f1": 0.9,
+            },
+            roc_auc_ovr=None,
+            random_state=42,
+            test_fraction=0.2,
+            cv_folds=5,
+            training_rows=119,
+            testing_rows=30,
+            features=FEATURES,
+            classes=["setosa", "versicolor", "virginica"],
+        )
+
+
+def test_historical_metadata_cv_and_holdout_are_recovered_from_comparison_file():
+    import csv
+    import json
+
+    root = Path(__file__).resolve().parents[1]
+    metadata = json.loads((root / "outputs" / "run_metadata.json").read_text(encoding="utf-8"))
+    with (root / "outputs" / "model_comparison.csv").open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    selected = next(row for row in rows if row["model"] == metadata["selected_model"])
+
+    assert metadata["historical_reconstruction"]["source_file"] == "model_comparison.csv"
+    assert metadata["cross_validation"]["mean"] == pytest.approx(float(selected["cv_accuracy"]))
+    assert metadata["cross_validation"]["standard_deviation"] == pytest.approx(float(selected["cv_std"]))
+    assert metadata["held_out_test"]["accuracy"] == pytest.approx(float(selected["test_accuracy"]))
+    assert metadata["held_out_test"]["samples"] == 30
+    assert metadata["dataset"]["canonical_csv_sha256"] is None
+    assert metadata["model_artifact"]["sha256"] is None

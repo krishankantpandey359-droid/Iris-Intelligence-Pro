@@ -1,13 +1,65 @@
 {
     "project": "Iris Intelligence Pro",
+    "metadata_status": "historical_record_completed_from_saved_model_comparison",
+    "historical_reconstruction": {
+        "source_file": "model_comparison.csv",
+        "note": "Cross-validation mean, standard deviation and selected hyperparameters were recovered from the committed model_comparison.csv. Historical dataset and model SHA-256 values were not recorded and remain null."
+    },
     "selected_model": "Support Vector Machine",
-    "selection_metric": "cross_validation_accuracy",
-    "random_state": 42,
-    "test_fraction": 0.2,
-    "cross_validation_folds": 5,
-    "dataset_rows": 150,
-    "training_rows": 120,
-    "testing_rows": 30,
+    "selection_metric": "stratified_cross_validation_accuracy",
+    "selected_parameters": {
+        "model__C": 0.1,
+        "model__gamma": "scale",
+        "model__kernel": "linear"
+    },
+    "cross_validation": {
+        "metric": "accuracy",
+        "mean": 0.975,
+        "standard_deviation": 0.020412414523193135,
+        "folds": 5,
+        "evaluation_scope": "training_partition_only",
+        "used_for_model_selection": true
+    },
+    "held_out_test": {
+        "accuracy": 0.9333333333333333,
+        "macro_precision": 0.9333333333333332,
+        "macro_recall": 0.9333333333333332,
+        "macro_f1": 0.9333333333333332,
+        "macro_roc_auc_ovr": 0.9899999999999999,
+        "samples": 30,
+        "evaluation_scope": "untouched_stratified_holdout",
+        "used_for_model_selection": false
+    },
+    "split": {
+        "method": "stratified_train_test_split",
+        "random_state": 42,
+        "test_fraction": 0.2,
+        "training_rows": 120,
+        "testing_rows": 30
+    },
+    "dataset": {
+        "source": "sklearn.datasets.load_iris",
+        "rows": 150,
+        "columns": [
+            "sepal_length",
+            "sepal_width",
+            "petal_length",
+            "petal_width",
+            "species"
+        ],
+        "canonical_csv_sha256": null,
+        "hash_status": "not_recorded_for_historical_run",
+        "scikit_learn_version": null
+    },
+    "model_artifact": {
+        "file_name": "best_iris_classifier.joblib",
+        "sha256": null,
+        "hash_status": "not_recorded_for_historical_run"
+    },
+    "environment": {
+        "status": "Historical Python and dependency versions were not recorded."
+    },
+    "code_revision": null,
     "features": [
         "sepal_length",
         "sepal_width",
@@ -19,6 +71,13 @@
         "versicolor",
         "virginica"
     ],
+    "limitations": "Historical training metadata has been reconstructed only from the saved model comparison CSV and the previously committed JSON. Dataset and model hashes, historical environment versions and training revision were not captured at the time.",
+    "random_state": 42,
+    "test_fraction": 0.2,
+    "cross_validation_folds": 5,
+    "dataset_rows": 150,
+    "training_rows": 120,
+    "testing_rows": 30,
     "test_accuracy": 0.9333333333333333,
     "macro_precision": 0.9333333333333332,
     "macro_recall": 0.9333333333333332,

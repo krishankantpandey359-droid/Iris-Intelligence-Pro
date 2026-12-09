@@ -75,7 +75,7 @@ The best model is selected using cross-validation accuracy on the training datas
 
 ## 📊 Model Performance
 
-Results from the recorded training run:
+Results from the recorded training run. The 97.50% cross-validation accuracy is calculated inside the 120-row training partition. The separate 30-row stratified holdout gives 93.33% test accuracy. The holdout is not used to select the model.
 
 | Metric | SVM Result |
 |---|---:|
@@ -89,7 +89,7 @@ Results from the recorded training run:
 
 These results are based on a stratified 80:20 train-test split with random state 42 and stratified 5-fold cross-validation.
 
-The test set contains 30 observations. One incorrect prediction changes test accuracy by approximately 3.33 percentage points.
+The test set contains 30 observations. One incorrect prediction changes test accuracy by approximately 3.33 percentage points. New training runs write separate cross-validation and holdout metrics, selected hyperparameters, a canonical Iris dataset SHA-256, a model-artifact SHA-256, and Python/library versions to `outputs/run_metadata.json`. The older metadata record has been reconstructed from `model_comparison.csv`; historical dataset/model hashes and environment versions remain unknown because they were not recorded at the time.
 
 ## 📈 Dashboard Modules
 
