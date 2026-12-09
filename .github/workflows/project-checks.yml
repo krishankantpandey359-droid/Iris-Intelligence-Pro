@@ -67,6 +67,43 @@ jobs:
           retention-days: 14
       - name: Train and verify model artifacts
         run: python src/train.py
+      - name: Verify run metadata matches model comparison and artifacts
+        run: |
+          python - <<'PY'
+          import csv
+          import hashlib
+          import json
+          from pathlib import Path
+
+          output = Path("outputs")
+          metadata = json.loads((output / "run_metadata.json").read_text(encoding="utf-8"))
+          with (output / "model_comparison.csv").open(encoding="utf-8", newline="") as handle:
+              rows = list(csv.DictReader(handle))
+          selected = next(row for row in rows if row["model"] == metadata["selected_model"])
+
+          assert abs(metadata["cross_validation"]["mean"] - float(selected["cv_accuracy"])) < 1e-12
+          assert abs(metadata["cross_validation"]["standard_deviation"] - float(selected["cv_std"])) < 1e-12
+          assert abs(metadata["held_out_test"]["accuracy"] - float(selected["test_accuracy"])) < 1e-12
+          assert metadata["cross_validation"]["evaluation_scope"] == "training_partition_only"
+          assert metadata["held_out_test"]["evaluation_scope"] == "untouched_stratified_holdout"
+          assert metadata["held_out_test"]["used_for_model_selection"] is False
+
+          model_path = Path("models/best_iris_classifier.joblib")
+          digest = hashlib.sha256(model_path.read_bytes()).hexdigest()
+          assert metadata["model_artifact"]["sha256"] == digest
+          assert len(metadata["dataset"]["canonical_csv_sha256"]) == 64
+          print("Iris metadata, model hash, CV results and holdout results match.")
+          PY
+      - name: Upload training results and provenance
+        uses: actions/upload-artifact@v6
+        with:
+          name: iris-training-metadata-and-model
+          path: |
+            outputs/run_metadata.json
+            outputs/model_comparison.csv
+            models/best_iris_classifier.joblib
+          if-no-files-found: error
+          retention-days: 14
       - name: Start Streamlit and check HTTP response
         run: |
           streamlit run app.py --server.headless true --server.port 8501 > streamlit.log 2>&1 &
